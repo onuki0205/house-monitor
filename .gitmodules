@@ -1,0 +1,6 @@
+[submodule "documents"]
+	path = documents
+	url = https://github.com/onuki0205/house-monitor-documents.git
+[submodule "house-monitor"]
+	path = house-monitor
+	url = https://github.com/onuki0205/house-monitor-src.git
