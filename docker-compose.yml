@@ -1,0 +1,66 @@
+services:
+  # API サーバー（Node.js + Express）
+  api:
+    build:
+      context: ./house-monitor/backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=sqlite:./data/app.db
+      - PORT=3000
+    volumes:
+      - ./house-monitor/backend:/app
+      - /app/node_modules
+    depends_on:
+      - db
+    networks:
+      - house-monitor
+
+  # UI サーバー（React）
+  ui:
+    build:
+      context: ./house-monitor/frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3000"
+    environment:
+      - REACT_APP_API_URL=http://localhost:3000
+    volumes:
+      - ./house-monitor/frontend:/app
+      - /app/node_modules
+    depends_on:
+      - api
+    networks:
+      - house-monitor
+
+  # データベース（SQLite - ファイルベース）
+  db:
+    image: sqlite:latest
+    volumes:
+      - ./data:/data
+    networks:
+      - house-monitor
+
+  # デバイス管理（Python）
+  device-manager:
+    build:
+      context: ./house-monitor/device-manager
+      dockerfile: Dockerfile
+    environment:
+      - PYTHONUNBUFFERED=1
+      - API_URL=http://api:3000
+    volumes:
+      - ./house-monitor/device-manager:/app
+    depends_on:
+      - api
+    networks:
+      - house-monitor
+
+networks:
+  house-monitor:
+    driver: bridge
+
+volumes:
+  db-data:
